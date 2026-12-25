@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1030">
+<title>圣诞快乐呀 · Merry Xmas</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    touch-action: manipulation;
+    background: linear-gradient(180deg, #050818 0%, #0b1030 34%, #182052 62%, #2a2a5e 82%, #3a3568 100%);
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+    color: #f4f1e8;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ---------- 星空（纯 CSS，无 JS 也能闪烁） ---------- */
+  .stars {
+    position: fixed; top: 0; left: 0; width: 1px; height: 1px;
+    z-index: 1; pointer-events: none; border-radius: 50%;
+    animation: twinkleStars 4.5s ease-in-out infinite alternate;
+  }
+  .stars.b { animation-duration: 6.5s; animation-delay: -2.2s; }
+  @keyframes twinkleStars { from { opacity: .4; } to { opacity: 1; } }
+  .stars {
+    box-shadow:
+      5vw 8vh 1px 1px #fff, 13vw 20vh 0 1px rgba(255,233,196,.9),
+      18vw 4vh 1px 0 #fff, 26vw 33vh 0 1px rgba(255,255,255,.75),
+      30vw 12vh 1px 1px #ffe9c4, 36vw 44vh 0 1px rgba(255,255,255,.8),
+      44vw 6vh 1px 0 rgba(255,233,196,.85), 50vw 38vh 0 1px #fff,
+      57vw 15vh 1px 1px rgba(255,255,255,.9), 63vw 28vh 0 1px rgba(255,233,196,.8),
+      68vw 7vh 1px 0 #fff, 74vw 41vh 0 1px rgba(255,255,255,.7),
+      80vw 10vh 1px 1px #ffe9c4, 86vw 24vh 0 1px rgba(255,255,255,.85),
+      92vw 14vh 1px 0 #fff, 95vw 35vh 0 1px rgba(255,233,196,.75),
+      8vw 42vh 1px 0 rgba(255,255,255,.8), 22vw 50vh 0 1px #fff,
+      47vw 48vh 1px 0 rgba(255,233,196,.8), 71vw 52vh 0 1px rgba(255,255,255,.75),
+      89vw 48vh 1px 0 #fff, 40vw 26vh 0 1px rgba(255,255,255,.6);
+  }
+  .stars.b {
+    box-shadow:
+      3vw 15vh 1px 0 rgba(255,255,255,.7), 10vw 30vh 0 0 rgba(255,233,196,.7),
+      16vw 10vh 1px 0 #fff, 24vw 6vh 0 0 rgba(255,255,255,.6),
+      33vw 22vh 1px 0 rgba(255,233,196,.65), 41vw 36vh 0 0 rgba(255,255,255,.7),
+      49vw 18vh 1px 0 #fff, 55vw 8vh 0 0 rgba(255,255,255,.65),
+      60vw 45vh 1px 0 rgba(255,233,196,.6), 67vw 20vh 0 0 #fff,
+      73vw 32vh 1px 0 rgba(255,255,255,.7), 78vw 5vh 0 0 rgba(255,233,196,.7),
+      84vw 30vh 1px 0 #fff, 90vw 40vh 0 0 rgba(255,255,255,.6),
+      96vw 9vh 1px 0 rgba(255,233,196,.7), 28vw 45vh 0 0 rgba(255,255,255,.7),
+      52vw 30vh 1px 0 rgba(255,255,255,.65), 12vw 48vh 0 0 #fff;
+  }
+
+  /* ---------- 雪花（纯 CSS，两层景深，无缝循环） ---------- */
+  .snow { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; }
+  .snow.far {
+    z-index: 1;
+    background-image:
+      radial-gradient(1.4px 1.4px at 24px 38px, rgba(238,242,251,.5) 98%, transparent),
+      radial-gradient(1px 1px at 92px 96px, rgba(238,242,251,.4) 98%, transparent),
+      radial-gradient(1.2px 1.2px at 130px 22px, rgba(238,242,251,.35) 98%, transparent);
+    background-size: 170px 170px;
+    animation: snowFar 18s linear infinite;
+  }
+  @keyframes snowFar {
+    from { background-position: 0 0, 0 0, 0 0; }
+    to   { background-position: 170px 170px, -170px 170px, 170px 170px; }
+  }
+  .snow.near {
+    z-index: 3;
+    background-image:
+      radial-gradient(2.4px 2.4px at 30px 40px, rgba(240,244,255,.9) 98%, transparent),
+      radial-gradient(1.6px 1.6px at 150px 140px, rgba(240,244,255,.75) 98%, transparent),
+      radial-gradient(2px 2px at 80px 190px, rgba(240,244,255,.6) 98%, transparent);
+    background-size: 210px 210px;
+    animation: snowNear 7s linear infinite;
+  }
+  @keyframes snowNear {
+    from { background-position: 0 0, 0 0, 0 0; }
+    to   { background-position: 210px 210px, -210px 210px, 210px 210px; }
+  }
+
+  /* ---------- 流星（纯 CSS，循环划过） ---------- */
+  .shoot {
+    position: fixed; width: 110px; height: 1.5px; border-radius: 2px; z-index: 1;
+    background: linear-gradient(90deg, rgba(255,244,214,.95), rgba(255,244,214,0));
+    transform: rotate(24deg); opacity: 0; pointer-events: none;
+    animation: shoot 9s linear infinite;
+  }
+  .shoot.s1 { left: 14vw; top: 10vh; animation-delay: 2.5s; }
+  .shoot.s2 { left: 46vw; top: 6vh; width: 80px; animation-duration: 13s; animation-delay: 7s; }
+  .shoot.s3 { left: 66vw; top: 20vh; width: 140px; animation-duration: 17s; animation-delay: 12s; }
+  @keyframes shoot {
+    0%   { transform: translate3d(0, 0, 0) rotate(24deg); opacity: 0; }
+    3%   { opacity: .9; }
+    10%  { transform: translate3d(38vw, 26vh, 0) rotate(24deg); opacity: 0; }
+    100% { transform: translate3d(38vw, 26vh, 0) rotate(24deg); opacity: 0; }
+  }
+
+  .moon {
+    position: fixed; top: calc(env(safe-area-inset-top) + 7vh); left: 9vw;
+    width: 52px; height: 52px; border-radius: 50%; z-index: 1;
+    background: radial-gradient(circle at 36% 34%, #fff9ea, #ffeabd 58%, #ffd98e);
+    box-shadow: 0 0 34px 8px rgba(255, 224, 150, .30), 0 0 90px 30px rgba(255, 224, 150, .12);
+  }
+
+  .hill { position: fixed; z-index: 1; opacity: .75; }
+  .hill.a { left: -25vw; width: 150vw; height: 26vh; bottom: 12vh; background: #131b45; border-radius: 60% 40% 0 0 / 100% 80% 0 0; }
+  .hill.b { left: -35vw; width: 160vw; height: 22vh; bottom: 13vh; background: #101741; border-radius: 35% 65% 0 0 / 90% 100% 0 0; opacity: .9; }
+
+  .pine { position: fixed; z-index: 1; background: #0d1436; clip-path: polygon(50% 0, 0 100%, 100% 100%); }
+  .pine.p1 { left: 6vw;  bottom: 21vh; width: 30px; height: 44px; }
+  .pine.p2 { left: 12vw; bottom: 19vh; width: 22px; height: 32px; }
+  .pine.p3 { left: 84vw; bottom: 20vh; width: 28px; height: 40px; }
+  .pine.p4 { left: 90vw; bottom: 18vh; width: 20px; height: 30px; }
+
+  .ground { position: fixed; z-index: 2; border-radius: 48% 52% 0 0 / 90% 100% 0 0; }
+  .ground.back  { left: -28vw; right: -22vw; bottom: -19vh; height: 40vh; background: #c9d3e6; transform: translateX(6vw); }
+  .ground.front { left: -22vw; right: -28vw; bottom: -16vh; height: 36vh; background: linear-gradient(180deg, #f2f5fb, #dbe2f0); }
+
+  /* ---------- 圣诞树 ---------- */
+  #tree {
+    position: fixed; left: 50%; bottom: 22vh; transform: translateX(-50%);
+    width: min(62vw, 330px); z-index: 2;
+    filter: drop-shadow(0 20px 30px rgba(4, 8, 26, .45));
+  }
+  .tree-glow {
+    position: fixed; left: 50%; top: 56vh; transform: translate(-50%, -50%);
+    width: min(78vw, 430px); height: min(78vw, 430px); z-index: 1; pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 205, 120, .13), transparent 62%);
+    animation: breathe 5s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+
+  .star { animation: starPulse 2.6s ease-in-out infinite; transform-origin: 120px 24px; }
+  @keyframes starPulse {
+    0%, 100% { opacity: .85; filter: drop-shadow(0 0 4px #ffd97a); }
+    50%      { opacity: 1;   filter: drop-shadow(0 0 13px #ffe9ad); }
+  }
+  .light { animation: twinkle 2.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  @keyframes twinkle { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+
+  /* ---------- 文案 ---------- */
+  #greet {
+    position: fixed; top: calc(env(safe-area-inset-top) + 6vh); left: 0; right: 0;
+    text-align: center; z-index: 5; pointer-events: none; padding: 0 8vw;
+  }
+  .eyebrow {
+    font-size: 11px; letter-spacing: .46em; text-indent: .46em;
+    color: #f0cf8e; opacity: .85; text-transform: uppercase;
+  }
+  h1 {
+    margin: 16px 0 12px;
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", serif;
+    font-size: clamp(46px, 13vw, 78px); font-weight: 600; letter-spacing: .06em;
+    background: linear-gradient(100deg, #f7f3e6 30%, #ffe6ae 50%, #f7f3e6 70%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    animation: sheen 4.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 22px rgba(255, 220, 150, .22));
+  }
+  @keyframes sheen { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
+
+  .divider { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 auto 14px; width: min(64vw, 280px); }
+  .divider i { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(240, 207, 142, .7)); }
+  .divider i:last-child { background: linear-gradient(90deg, rgba(240, 207, 142, .7), transparent); }
+  .divider span { color: #f0cf8e; font-size: 13px; opacity: .9; }
+
+  .wish {
+    font-size: 14px; letter-spacing: .18em; text-indent: .18em; line-height: 2;
+    color: rgba(228, 233, 252, .78);
+  }
+
+  .fx-in { opacity: 0; transform: translateY(14px); animation: fadeUp .9s ease forwards; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+  /* ---------- 底部提示 & 音乐按钮 ---------- */
+  #hint {
+    position: fixed; left: 0; right: 0;
+    bottom: calc(env(safe-area-inset-bottom) + 16px);
+    text-align: center; z-index: 5; pointer-events: none;
+    font-size: 11px; letter-spacing: .34em; text-indent: .34em;
+    color: rgba(235, 240, 255, .5);
+    opacity: 0; animation: fadeUp 1s ease 1.8s forwards;
+  }
+  #musicBtn {
+    position: fixed; right: 16px;
+    bottom: calc(env(safe-area-inset-bottom) + 52px);
+    width: 50px; height: 50px; border-radius: 50%; z-index: 9;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, .22);
+    color: #f0cf8e; cursor: pointer;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    transition: box-shadow .4s, transform .12s;
+  }
+  #musicBtn:active { transform: scale(.88); }
+  #musicBtn.on { box-shadow: 0 0 18px rgba(255, 214, 140, .45); }
+  #musicBtn.on svg { animation: spin 6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #musicBtn .slash { display: block; }
+  #musicBtn.on .slash { display: none; }
+
+  /* ---------- 交互效果 / 氛围 ---------- */
+  .ring {
+    position: fixed; width: 90px; height: 90px; border-radius: 50%; z-index: 4;
+    border: 1px solid rgba(255, 214, 140, .8); pointer-events: none;
+    animation: ring .6s ease-out forwards;
+  }
+  @keyframes ring { from { opacity: .7; transform: scale(.15); } to { opacity: 0; transform: scale(1); } }
+
+  #fx { position: fixed; top: 0; left: 0; z-index: 3; pointer-events: none; }
+
+  #vignette {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none;
+    background: radial-gradient(140% 110% at 50% 40%, transparent 55%, rgba(3, 6, 20, .55) 100%);
+  }
+  #grain {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 7; pointer-events: none; opacity: .05;
+    background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  #veil {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 99; background: #050818; pointer-events: none;
+    animation: veil 1.1s ease .15s forwards;
+  }
+  @keyframes veil { to { opacity: 0; visibility: hidden; } }
+
+  /* 减弱动态效果偏好：直接展示静态画面 */
+  @media (prefers-reduced-motion: reduce) {
+    #veil { display: none; }
+    .fx-in { opacity: 1; transform: none; animation: none; }
+    .snow, .shoot, .stars, .stars.b, .tree-glow, .star, .light, h1, #musicBtn.on svg { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<i class="stars"></i><i class="stars b"></i>
+<i class="shoot s1"></i><i class="shoot s2"></i><i class="shoot s3"></i>
+<div class="moon"></div>
+<div class="hill a"></div>
+<div class="hill b"></div>
+<div class="pine p1"></div><div class="pine p2"></div>
+<div class="pine p3"></div><div class="pine p4"></div>
+<div class="tree-glow"></div>
+<div class="snow far"></div>
+<div class="ground back"></div>
+<div class="ground front"></div>
+
+<!-- 圣诞树 -->
+<svg id="tree" viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e7d5b"/><stop offset="1" stop-color="#1d5a42"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a7454"/><stop offset="1" stop-color="#1a5340"/>
+    </linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26694d"/><stop offset="1" stop-color="#174c38"/>
+    </linearGradient>
+    <radialGradient id="starGlow">
+      <stop offset="0" stop-color="rgba(255,215,120,.4)"/><stop offset="1" stop-color="rgba(255,215,120,0)"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="120" cy="292" rx="72" ry="7" fill="rgba(10,16,40,.30)"/>
+  <rect x="108" y="262" width="24" height="28" rx="4" fill="#5a3d2b"/>
+
+  <polygon points="120,86 56,190 184,190" fill="url(#g2)"/>
+  <polygon points="120,36 74,120 166,120" fill="url(#g1)"/>
+  <polygon points="120,140 36,262 204,262" fill="url(#g3)"/>
+
+  <path d="M120 36 L143 70 Q132 78 120 78 Q108 78 97 70 Z" fill="#e9f1fb" opacity=".9"/>
+  <path d="M120 86 L152 128 Q136 138 120 138 Q104 138 88 128 Z" fill="#e9f1fb" opacity=".85"/>
+  <path d="M120 140 L158 190 Q139 202 120 202 Q101 202 82 190 Z" fill="#e9f1fb" opacity=".8"/>
+
+  <circle cx="100" cy="172" r="4.5" fill="#e0564b"/>
+  <circle cx="98.5" cy="170.5" r="1.4" fill="#ffffff" opacity=".55"/>
+  <circle cx="148" cy="216" r="4.5" fill="#e8b23a"/>
+  <circle cx="146.5" cy="214.5" r="1.4" fill="#ffffff" opacity=".55"/>
+  <circle cx="78" cy="236" r="4.5" fill="#e0564b"/>
+  <circle cx="76.5" cy="234.5" r="1.4" fill="#ffffff" opacity=".55"/>
+
+  <circle cx="120" cy="24" r="26" fill="url(#starGlow)"/>
+  <polygon class="star"
+    points="120,8 123.8,18.7 135.2,19.1 126.2,26 129.4,36.9 120,32.5 110.6,36.9 113.8,26 104.8,19.1 116.2,18.7"
+    fill="#ffd97a"/>
+
+  <g>
+    <circle class="light" cx="96"  cy="112" r="3" fill="#ffd166" style="--d:.2s"/>
+    <circle class="light" cx="120" cy="117" r="3" fill="#fff3d6" style="--d:.9s"/>
+    <circle class="light" cx="144" cy="112" r="3" fill="#ff7d6e" style="--d:1.5s"/>
+    <circle class="light" cx="78"  cy="182" r="3" fill="#fff3d6" style="--d:.5s"/>
+    <circle class="light" cx="104" cy="186" r="3" fill="#ffd166" style="--d:1.2s"/>
+    <circle class="light" cx="136" cy="186" r="3" fill="#ff7d6e" style="--d:.1s"/>
+    <circle class="light" cx="162" cy="182" r="3" fill="#ffd166" style="--d:1.8s"/>
+    <circle class="light" cx="58"  cy="252" r="3" fill="#ffd166" style="--d:.7s"/>
+    <circle class="light" cx="90"  cy="258" r="3" fill="#fff3d6" style="--d:1.4s"/>
+    <circle class="light" cx="120" cy="260" r="3" fill="#ffd166" style="--d:.3s"/>
+    <circle class="light" cx="150" cy="258" r="3" fill="#ff7d6e" style="--d:1s"/>
+    <circle class="light" cx="182" cy="252" r="3" fill="#fff3d6" style="--d:1.7s"/>
+    <circle class="light" cx="110" cy="152" r="2.6" fill="#ffd166" style="--d:2s"/>
+    <circle class="light" cx="132" cy="166" r="2.6" fill="#fff3d6" style="--d:.6s"/>
+  </g>
+</svg>
+
+<div class="snow near"></div>
+<canvas id="fx"></canvas>
+
+<div id="greet">
+  <div class="eyebrow fx-in" style="animation-delay:.3s">Santa Express · 12.25</div>
+  <h1 class="fx-in" style="animation-delay:.6s">圣诞快乐呀</h1>
+  <div class="divider fx-in" style="animation-delay:.9s"><i></i><span>❄</span><i></i></div>
+  <div class="wish fx-in" style="animation-delay:1.15s">袜子已挂好，愿望已下单<br>圣诞老人：已接单，正在飞 ✈</div>
+</div>
+
+<div id="hint">轻戳屏幕 · 有星星掉出来</div>
+
+<button id="musicBtn" type="button" aria-label="播放或暂停圣诞音乐" title="圣诞音乐">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+       stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 18V6l10-2v12"/>
+    <circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>
+    <line class="slash" x1="4" y1="3.5" x2="20" y2="20.5"/>
+  </svg>
+</button>
+
+<div id="vignette"></div>
+<div id="grain"></div>
+<div id="veil"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 点击星光（画布只负责这个，其余氛围全部由 CSS 完成） ================= */
+  var cv = document.getElementById('fx');
+  var ctx = cv.getContext('2d');
+  var W = 0, H = 0;
+  var sparks = [];
+  var COLORS = ['#ffe6ae', '#ffd166', '#fff8ec', '#ffffff'];
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    for (var p = sparks.length - 1; p >= 0; p--) {
+      var q = sparks[p];
+      q.x += q.vx; q.y += q.vy;
+      q.vy += 0.05; q.vx *= 0.97; q.vy *= 0.99;
+      q.life -= 0.018;
+      if (q.life <= 0) { sparks.splice(p, 1); continue; }
+      ctx.globalAlpha = Math.max(0, q.life);
+      ctx.fillStyle = q.c;
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, q.r * q.life + 0.3, 0, 6.2832);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  function burst(x, y) {
+    for (var i = 0; i < 14; i++) {
+      if (sparks.length > 260) sparks.shift();
+      var ang = rand(0, 6.2832), sp = rand(0.6, 3.4);
+      sparks.push({
+        x: x, y: y,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 0.6,
+        r: rand(1, 2.6), life: rand(0.7, 1.1),
+        c: COLORS[(Math.random() * COLORS.length) | 0]
+      });
+    }
+    var ring = document.createElement('div');
+    ring.className = 'ring';
+    ring.style.left = (x - 45) + 'px';
+    ring.style.top = (y - 45) + 'px';
+    document.body.appendChild(ring);
+    ring.addEventListener('animationend', function () { ring.remove(); });
+  }
+
+  /* ================= 音乐盒版《铃儿响叮当》（Web Audio 本地合成，无外部资源） ================= */
+  var F = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, C6: 1046.5, G4: 392 };
+  var BPM = 112, SPB = 60 / BPM;
+  var P1 = [['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',0.5],['E5',4]];
+  var P2 = [['F5',1],['F5',1],['F5',1.5],['F5',0.5],['F5',1],['E5',1],['E5',1],['E5',1],['E5',1],['D5',1],['D5',1],['E5',1],['D5',3],['G5',1]];
+  var SCORE = P1.concat(P2, P1, [['G5',1],['G5',1],['F5',1.5],['D5',0.5],['C5',4],[null,4]]);
+
+  var actx = null, master = null, playing = false, loopTimer = null;
+
+  function ensureAudio() {
+    if (actx) return true;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      actx = new AC();
+      master = actx.createGain();
+      master.gain.value = 0.55;
+      master.connect(actx.destination);
+      var delay = actx.createDelay(1); delay.delayTime.value = 0.28;
+      var fb = actx.createGain(); fb.gain.value = 0.32;
+      var wet = actx.createGain(); wet.gain.value = 0.18;
+      master.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet);
+      wet.connect(actx.destination);
+      return true;
+    } catch (err) {
+      actx = null;
+      return false;
+    }
+  }
+
+  function note(freq, t, beats, vel) {
+    vel = vel || 0.14;
+    var dur = Math.max(beats * SPB * 1.2, 1.3);
+    var g = actx.createGain();
+    g.connect(master);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vel, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0004, t + dur);
+    var partials = [[1, 1], [2, 0.28], [3, 0.07]];
+    for (var i = 0; i < partials.length; i++) {
+      var o = actx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = freq * partials[i][0];
+      var og = actx.createGain();
+      og.gain.value = partials[i][1];
+      o.connect(og); og.connect(g);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+  }
+
+  function scheduleLoop(t0) {
+    var b = 0;
+    for (var i = 0; i < SCORE.length; i++) {
+      if (SCORE[i][0]) note(F[SCORE[i][0]], t0 + b * SPB, SCORE[i][1]);
+      b += SCORE[i][1];
+    }
+    return t0 + b * SPB;
+  }
+
+  var btn = document.getElementById('musicBtn');
+  function startMusic() {
+    if (!ensureAudio()) return;
+    if (actx.state === 'suspended' && actx.resume) actx.resume();
+    playing = true;
+    btn.classList.add('on');
+    var t0 = actx.currentTime + 0.1;
+    var tickMusic = function () {
+      if (!playing) return;
+      t0 = scheduleLoop(t0);
+      loopTimer = setTimeout(tickMusic, Math.max(200, (t0 - actx.currentTime - 0.6) * 1000));
+    };
+    tickMusic();
+  }
+  function stopMusic() {
+    playing = false;
+    clearTimeout(loopTimer);
+    btn.classList.remove('on');
+  }
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (playing) stopMusic(); else startMusic();
+  });
+
+  /* ================= 全局触摸（兼容 Pointer / Touch / Mouse） ================= */
+  function onTap(x, y, target) {
+    if (target && target.closest && target.closest('#musicBtn')) return;
+    burst(x, y);
+    // 音乐播放时，轻触会响起一颗小铃音
+    if (actx && playing) {
+      var scale = ['E5', 'G5', 'A5', 'C6', 'D5'];
+      note(F[scale[(Math.random() * scale.length) | 0]], actx.currentTime + 0.01, 0.5, 0.05);
+    }
+  }
+
+  if (window.PointerEvent) {
+    document.addEventListener('pointerdown', function (e) {
+      onTap(e.clientX, e.clientY, e.target);
+    });
+  } else {
+    document.addEventListener('touchstart', function (e) {
+      var t = e.touches && e.touches[0];
+      if (t) onTap(t.clientX, t.clientY, e.target);
+    }, false);
+    document.addEventListener('mousedown', function (e) {
+      onTap(e.clientX, e.clientY, e.target);
+    });
+  }
+})();
+</script>
+</body>
+</html>
