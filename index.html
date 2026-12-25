@@ -211,6 +211,36 @@
   }
   @keyframes ring { from { opacity: .7; transform: scale(.15); } to { opacity: 0; transform: scale(1); } }
 
+  /* 点击祝福语：衬线金字向上飘起 */
+  .bless {
+    position: fixed; z-index: 6; pointer-events: none; white-space: nowrap;
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", serif;
+    font-size: 22px; font-weight: 600; letter-spacing: .14em; text-indent: .14em;
+    color: #ffe9bd;
+    text-shadow: 0 0 14px rgba(255, 214, 140, .55), 0 2px 8px rgba(0, 0, 0, .4);
+    opacity: 0; transform: translate(-50%, 0) rotate(var(--r, 0deg));
+    animation: blessUp 1.6s cubic-bezier(.22, .8, .3, 1) forwards;
+  }
+  @keyframes blessUp {
+    0%   { opacity: 0; transform: translate(-50%, 8px) scale(.9) rotate(var(--r, 0deg)); }
+    16%  { opacity: 1; transform: translate(-50%, -8px) scale(1) rotate(var(--r, 0deg)); }
+    64%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -86px) scale(1.04) rotate(var(--r, 0deg)); }
+  }
+
+  /* 金色光斑：像小灯一样升起 */
+  .bokeh {
+    position: fixed; z-index: 6; pointer-events: none; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 224, 150, .9), rgba(255, 224, 150, 0) 70%);
+    opacity: 0;
+    animation: bokehUp 1.9s ease-out forwards;
+  }
+  @keyframes bokehUp {
+    0%   { opacity: 0; transform: translateY(0) scale(.5); }
+    18%  { opacity: .85; }
+    100% { opacity: 0; transform: translateY(-130px) scale(1.2); }
+  }
+
   #fx { position: fixed; top: 0; left: 0; z-index: 3; pointer-events: none; }
 
   #vignette {
@@ -317,7 +347,7 @@
   <div class="wish fx-in" style="animation-delay:1.15s">袜子已挂好，愿望已下单<br>圣诞老人：已接单，正在飞 ✈</div>
 </div>
 
-<div id="hint">轻戳屏幕 · 有星星掉出来</div>
+<div id="hint">轻戳屏幕 · 拆一句祝福</div>
 
 <button id="musicBtn" type="button" aria-label="播放或暂停圣诞音乐" title="圣诞音乐">
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
@@ -344,6 +374,12 @@
   var COLORS = ['#ffe6ae', '#ffd166', '#fff8ec', '#ffffff'];
 
   function rand(a, b) { return a + Math.random() * (b - a); }
+
+  // 动画结束或超时后自动清理节点（在「减弱动态效果」模式下动画不会结束，超时兜底）
+  function autoRemove(el, ms) {
+    el.addEventListener('animationend', function () { el.remove(); });
+    setTimeout(function () { if (el.parentNode) el.remove(); }, ms || 3000);
+  }
 
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -390,7 +426,53 @@
     ring.style.left = (x - 45) + 'px';
     ring.style.top = (y - 45) + 'px';
     document.body.appendChild(ring);
-    ring.addEventListener('animationend', function () { ring.remove(); });
+    autoRemove(ring, 900);
+  }
+
+  /* ================= 随机祝福语 + 金色光斑 ================= */
+  var BLESSES = [
+    '圣诞快乐', '诸事皆宜', '天天开心', '平安喜乐',
+    '万事胜意', '得偿所愿', '好运连连', '心想事成',
+    '自由如风', '快乐加倍', '坦荡热忱', '勇敢自在',
+    '敢爱敢行', '无病无灾', '笑口常开', '顺遂无虞'
+  ];
+  var lastBless = -1;
+  function pickBless() {
+    var i;
+    do { i = (Math.random() * BLESSES.length) | 0; } while (i === lastBless && BLESSES.length > 1);
+    lastBless = i;
+    return BLESSES[i];
+  }
+
+  function bless(x, y) {
+    // 限制同时在场数量，避免刷屏
+    var actives = document.querySelectorAll('.bless');
+    if (actives.length > 5) actives[0].remove();
+    var el = document.createElement('div');
+    el.className = 'bless';
+    el.textContent = pickBless();
+    el.style.left = Math.min(Math.max(x, 70), W - 70) + 'px';
+    el.style.top = Math.max(y - 74, 56) + 'px';
+    el.style.setProperty('--r', (Math.random() * 6 - 3).toFixed(1) + 'deg');
+    el.style.color = Math.random() < 0.7 ? '#ffe9bd' : '#fff3da';
+    el.style.animationDuration = (1.5 + Math.random() * 0.5).toFixed(2) + 's';
+    document.body.appendChild(el);
+    autoRemove(el, 2600);
+  }
+
+  function bokeh(x, y) {
+    for (var i = 0; i < 3; i++) {
+      var d = document.createElement('i');
+      d.className = 'bokeh';
+      var s = 6 + Math.random() * 8;
+      d.style.width = s + 'px';
+      d.style.height = s + 'px';
+      d.style.left = (x + rand(-34, 34)) + 'px';
+      d.style.top = (y + rand(-10, 14)) + 'px';
+      d.style.animationDuration = (1.6 + Math.random() * 0.7).toFixed(2) + 's';
+      document.body.appendChild(d);
+      autoRemove(d, 3000);
+    }
   }
 
   /* ================= 音乐盒版《铃儿响叮当》（Web Audio 本地合成，无外部资源） ================= */
@@ -480,6 +562,8 @@
   function onTap(x, y, target) {
     if (target && target.closest && target.closest('#musicBtn')) return;
     burst(x, y);
+    bless(x, y);
+    bokeh(x, y);
     // 音乐播放时，轻触会响起一颗小铃音
     if (actx && playing) {
       var scale = ['E5', 'G5', 'A5', 'C6', 'D5'];
