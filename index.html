@@ -81,6 +81,19 @@
     from { background-position: 0 0, 0 0, 0 0; }
     to   { background-position: 210px 210px, -210px 210px, 210px 210px; }
   }
+  .snow.front {
+    z-index: 4;
+    background-image:
+      radial-gradient(5px 5px at 40px 60px, rgba(240, 244, 255, .5) 98%, transparent),
+      radial-gradient(4px 4px at 150px 180px, rgba(240, 244, 255, .38) 98%, transparent);
+    background-size: 260px 260px;
+    filter: blur(1.5px);
+    animation: snowFront 11s linear infinite;
+  }
+  @keyframes snowFront {
+    from { background-position: 0 0, 0 0; }
+    to   { background-position: 260px 260px, -260px 260px; }
+  }
 
   /* ---------- 流星（纯 CSS，循环划过） ---------- */
   .shoot {
@@ -97,6 +110,31 @@
     3%   { opacity: .9; }
     10%  { transform: translate3d(38vw, 26vh, 0) rotate(24deg); opacity: 0; }
     100% { transform: translate3d(38vw, 26vh, 0) rotate(24deg); opacity: 0; }
+  }
+
+  /* ---------- 极光：天幕上极淡的流动光带 ---------- */
+  .aurora {
+    position: fixed; z-index: 0; pointer-events: none;
+    mix-blend-mode: screen; filter: blur(28px);
+  }
+  .aurora.a1 {
+    left: -10vw; top: -4vh; width: 72vw; height: 30vh; opacity: .14;
+    background: linear-gradient(105deg, rgba(64,224,180,0), rgba(64,224,180,.85) 30%, rgba(80,160,255,.5) 60%, rgba(64,224,180,0));
+    animation: aurora1 16s ease-in-out infinite alternate;
+  }
+  @keyframes aurora1 {
+    0%   { transform: skewX(-18deg) rotate(-8deg) translateX(-6vw); opacity: .1; }
+    50%  { opacity: .2; }
+    100% { transform: skewX(-14deg) rotate(-4deg) translateX(8vw); opacity: .13; }
+  }
+  .aurora.a2 {
+    right: -15vw; top: 2vh; width: 60vw; height: 24vh; opacity: .1;
+    background: linear-gradient(80deg, rgba(150,110,255,0), rgba(120,220,200,.6) 40%, rgba(150,110,255,0));
+    animation: aurora2 21s ease-in-out infinite alternate;
+  }
+  @keyframes aurora2 {
+    0%   { transform: skewX(12deg) rotate(6deg) translateX(5vw); opacity: .08; }
+    100% { transform: skewX(8deg) rotate(3deg) translateX(-6vw); opacity: .16; }
   }
 
   .moon {
@@ -116,9 +154,26 @@
   .pine.p3 { left: 84vw; bottom: 20vh; width: 28px; height: 40px; }
   .pine.p4 { left: 90vw; bottom: 18vh; width: 20px; height: 30px; }
 
+  /* 远景小松树顶的一点微光 */
+  .pine-light {
+    position: fixed; width: 3px; height: 3px; border-radius: 50%; z-index: 1;
+    background: #ffd98e; box-shadow: 0 0 6px 2px rgba(255, 214, 140, .5);
+    animation: twinkleStars 3.2s ease-in-out infinite alternate;
+  }
+  .pine-light.l1 { left: calc(6vw + 13px); bottom: calc(21vh + 26px); }
+  .pine-light.l2 { left: calc(84vw + 12px); bottom: calc(20vh + 22px); }
+
   .ground { position: fixed; z-index: 2; border-radius: 48% 52% 0 0 / 90% 100% 0 0; }
   .ground.back  { left: -28vw; right: -22vw; bottom: -19vh; height: 40vh; background: #c9d3e6; transform: translateX(6vw); }
   .ground.front { left: -22vw; right: -28vw; bottom: -16vh; height: 36vh; background: linear-gradient(180deg, #f2f5fb, #dbe2f0); }
+
+  /* 树下雪地上的暖光池 */
+  .tree-pool {
+    position: fixed; left: 50%; bottom: 16vh; transform: translateX(-50%);
+    width: min(80vw, 460px); height: 12vh; z-index: 2; pointer-events: none;
+    background: radial-gradient(50% 100% at 50% 100%, rgba(255, 200, 110, .15), transparent 70%);
+    filter: blur(6px);
+  }
 
   /* ---------- 圣诞树 ---------- */
   #tree {
@@ -134,13 +189,32 @@
   }
   @keyframes breathe { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
 
+  /* 金色浮尘：树旁缓缓上升的光点 */
+  .mote {
+    position: fixed; width: 3px; height: 3px; border-radius: 50%; z-index: 2; pointer-events: none;
+    background: rgba(255, 214, 140, .8); box-shadow: 0 0 8px 2px rgba(255, 214, 140, .35);
+    opacity: 0;
+    animation: moteRise var(--t, 10s) ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes moteRise {
+    0%   { opacity: 0; transform: translateY(0) translateX(0); }
+    25%  { opacity: .65; }
+    50%  { opacity: .22; }
+    75%  { opacity: .55; }
+    100% { opacity: 0; transform: translateY(-24vh) translateX(3vw); }
+  }
+
   .star { animation: starPulse 2.6s ease-in-out infinite; transform-origin: 120px 24px; }
   @keyframes starPulse {
     0%, 100% { opacity: .85; filter: drop-shadow(0 0 4px #ffd97a); }
     50%      { opacity: 1;   filter: drop-shadow(0 0 13px #ffe9ad); }
   }
   .light { animation: twinkle 2.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
-  @keyframes twinkle { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+  @keyframes twinkle {
+    0%, 100% { opacity: .3; filter: drop-shadow(0 0 0 rgba(255, 214, 140, 0)); }
+    50%      { opacity: 1; filter: drop-shadow(0 0 5px rgba(255, 214, 140, .85)); }
+  }
 
   /* ---------- 文案 ---------- */
   #greet {
@@ -241,6 +315,90 @@
     100% { opacity: 0; transform: translateY(-130px) scale(1.2); }
   }
 
+  /* ---------- 点击礼物：礼盒弹入 → 开盖 → 祝福蹦出 ---------- */
+  .gift {
+    position: fixed; z-index: 6; width: 64px; height: 62px; pointer-events: none;
+    animation: giftIn .3s cubic-bezier(.34, 1.56, .64, 1) both, giftOut .45s ease-in 1.4s forwards;
+  }
+  @keyframes giftIn {
+    0%  { opacity: 0; transform: translateY(10px) scale(.2); }
+    60% { opacity: 1; transform: translateY(-2px) scale(1.08); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes giftOut { to { opacity: 0; transform: translateY(6px) scale(.88); } }
+  .gift svg, .gift .beam { position: absolute; overflow: visible; }
+  .gift .lid {
+    left: 8px; top: 10px; width: 48px; height: 18px;
+    animation: lidPop .5s cubic-bezier(.22, .9, .35, 1.2) .42s both;
+  }
+  @keyframes lidPop {
+    0%   { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+    100% { opacity: 0; transform: translate(-16px, -32px) rotate(-26deg); }
+  }
+  .gift .body {
+    left: 10px; top: 24px; width: 44px; height: 34px;
+    transform-origin: 50% 100%;
+    animation: bodySquash .35s ease-out .42s both;
+  }
+  @keyframes bodySquash {
+    0%, 18% { transform: scale(1, 1); }
+    42%     { transform: scale(1.14, .84); }
+    100%    { transform: scale(1, 1); }
+  }
+  .gift .beam {
+    left: 50%; top: 0; width: 34px; height: 52px;
+    transform-origin: 50% 100%; filter: blur(2px);
+    background: linear-gradient(180deg, rgba(255, 224, 150, 0), rgba(255, 224, 150, .75));
+    animation: beamFlash .5s ease-out .45s both;
+  }
+  @keyframes beamFlash {
+    0%  { opacity: 0; transform: translateX(-50%) scaleY(0); }
+    35% { opacity: .85; transform: translateX(-50%) scaleY(1); }
+    100% { opacity: 0; transform: translateX(-50%) scaleY(1.15); }
+  }
+
+  /* 开盖瞬间：柔光爆闪 */
+  .gift .flash {
+    left: 50%; top: 12px; width: 72px; height: 72px;
+    margin: -36px 0 0 -36px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 224, 150, .8), rgba(255, 224, 150, 0) 65%);
+    animation: giftFlash .55s ease-out .45s both;
+  }
+  @keyframes giftFlash {
+    0%  { opacity: 0; transform: scale(.25); }
+    30% { opacity: .9; }
+    100% { opacity: 0; transform: scale(1.35); }
+  }
+
+  /* 金光呈扇形散开 */
+  .gift .rays { position: absolute; left: 50%; top: 20px; width: 0; height: 0; }
+  .gift .rays i {
+    position: absolute; left: -2px; bottom: 0; width: 4px; height: 42px;
+    transform-origin: 50% 100%; opacity: 0;
+    background: linear-gradient(180deg, rgba(255, 224, 150, 0), rgba(255, 224, 150, .95));
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    animation: rayOut .6s ease-out both;
+    animation-delay: calc(.45s + var(--rd, 0s));
+  }
+  @keyframes rayOut {
+    0%   { opacity: 0; transform: rotate(var(--ra, 0deg)) scaleY(.25); }
+    30%  { opacity: .9; }
+    100% { opacity: 0; transform: rotate(var(--ra, 0deg)) scaleY(1.15); }
+  }
+
+  /* 彩色纸屑蹦出后飘落 */
+  .gift .confetti { position: absolute; left: 50%; top: 22px; }
+  .gift .confetti i {
+    position: absolute; width: 5px; height: 8px; border-radius: 1.5px; opacity: 0;
+    animation: confettiPop 1.25s cubic-bezier(.2, .6, .4, 1) .45s both;
+  }
+  @keyframes confettiPop {
+    0%   { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.7); }
+    12%  { opacity: 1; }
+    55%  { opacity: 1; transform: translate(calc(var(--cx) * .82), var(--cy)) rotate(var(--cr1)) scale(1); }
+    100% { opacity: 0; transform: translate(var(--cx), var(--cf)) rotate(var(--cr2)) scale(1); }
+  }
+
   #fx { position: fixed; top: 0; left: 0; z-index: 3; pointer-events: none; }
 
   #vignette {
@@ -261,12 +419,14 @@
   @media (prefers-reduced-motion: reduce) {
     #veil { display: none; }
     .fx-in { opacity: 1; transform: none; animation: none; }
-    .snow, .shoot, .stars, .stars.b, .tree-glow, .star, .light, h1, #musicBtn.on svg { animation: none !important; }
+    .snow, .shoot, .stars, .stars.b, .tree-glow, .star, .light, h1, #musicBtn.on svg,
+    .aurora, .mote, .pine-light { animation: none !important; }
   }
 </style>
 </head>
 <body>
 
+<i class="aurora a1"></i><i class="aurora a2"></i>
 <i class="stars"></i><i class="stars b"></i>
 <i class="shoot s1"></i><i class="shoot s2"></i><i class="shoot s3"></i>
 <div class="moon"></div>
@@ -274,10 +434,16 @@
 <div class="hill b"></div>
 <div class="pine p1"></div><div class="pine p2"></div>
 <div class="pine p3"></div><div class="pine p4"></div>
+<i class="pine-light l1"></i><i class="pine-light l2"></i>
 <div class="tree-glow"></div>
+<i class="mote" style="left:30vw;bottom:24vh;--t:11s;--d:-2s"></i>
+<i class="mote" style="left:62vw;bottom:26vh;--t:13s;--d:-7s"></i>
+<i class="mote" style="left:68vw;bottom:24vh;--t:9s;--d:-4s"></i>
+<i class="mote" style="left:36vw;bottom:27vh;--t:14s;--d:-10s"></i>
 <div class="snow far"></div>
 <div class="ground back"></div>
 <div class="ground front"></div>
+<div class="tree-pool"></div>
 
 <!-- 圣诞树 -->
 <svg id="tree" viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -339,6 +505,7 @@
 
 <div class="snow near"></div>
 <canvas id="fx"></canvas>
+<div class="snow front"></div>
 
 <div id="greet">
   <div class="eyebrow fx-in" style="animation-delay:.3s">Santa Express · 12.25</div>
@@ -475,8 +642,57 @@
     }
   }
 
+  /* ================= 圣诞老人送礼：礼盒弹入 → 开盖 → 祝福蹦出 ================= */
+  var GIFT_BEAM = '<div class="beam"></div>';
+  var GIFT_LID = '<svg class="lid" viewBox="0 0 48 18">'
+    + '<rect x="2" y="6" width="44" height="9" rx="3.5" fill="#c9473f"/>'
+    + '<rect x="20" y="4" width="8" height="13" fill="#f2cf8e"/>'
+    + '<ellipse cx="15" cy="5" rx="7.5" ry="4.5" fill="#f2cf8e" transform="rotate(-28 15 5)"/>'
+    + '<ellipse cx="33" cy="5" rx="7.5" ry="4.5" fill="#f2cf8e" transform="rotate(28 33 5)"/>'
+    + '<circle cx="24" cy="6" r="3.6" fill="#dfae55"/></svg>';
+  var GIFT_BODY = '<svg class="body" viewBox="0 0 44 34">'
+    + '<rect x="2" y="4" width="40" height="28" rx="5" fill="#d8524a"/>'
+    + '<rect x="18" y="4" width="8" height="28" fill="#f2cf8e"/>'
+    + '<rect x="5" y="7" width="7" height="20" rx="3" fill="#ffffff" opacity=".16"/>'
+    + '<rect x="2" y="25" width="40" height="7" rx="3.5" fill="#b8443d" opacity=".5"/></svg>';
+
+  var RAY_ANGLES = [-60, -36, -12, 12, 36, 60];
+  var CONFETTI_COLORS = ['#f2cf8e', '#e0564b', '#fff6e3', '#9fbf9f'];
+
+  function gift(x, y) {
+    var actives = document.querySelectorAll('.gift');
+    if (actives.length > 3) actives[0].remove();
+    var el = document.createElement('div');
+    el.className = 'gift';
+    el.style.left = (x - 32) + 'px';
+    el.style.top = (y - 46) + 'px';
+
+    var rays = '<div class="rays">';
+    for (var i = 0; i < RAY_ANGLES.length; i++) {
+      rays += '<i style="--ra:' + RAY_ANGLES[i] + 'deg;--rd:' + (i * 0.025).toFixed(2) + 's"></i>';
+    }
+    rays += '</div>';
+
+    var conf = '<div class="confetti">';
+    for (var j = 0; j < 6; j++) {
+      conf += '<i style="--cx:' + Math.round(rand(-34, 34)) + 'px'
+        + ';--cy:' + Math.round(rand(-72, -46)) + 'px'
+        + ';--cf:' + Math.round(rand(6, 22)) + 'px'
+        + ';--cr1:' + Math.round(rand(-130, 130)) + 'deg'
+        + ';--cr2:' + Math.round(rand(140, 340)) + 'deg'
+        + ';background:' + CONFETTI_COLORS[j % CONFETTI_COLORS.length] + '"></i>';
+    }
+    conf += '</div>';
+
+    el.innerHTML = GIFT_BEAM + '<div class="flash"></div>' + rays + conf + GIFT_LID + GIFT_BODY;
+    document.body.appendChild(el);
+    // 容器上有两段动画（弹入/退场），animationend 时机不可靠，用超时统一清理
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 2200);
+  }
+
   /* ================= 音乐盒版《铃儿响叮当》（Web Audio 本地合成，无外部资源） ================= */
   var F = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, C6: 1046.5, G4: 392 };
+  var BASS = { C3: 130.81, F3: 174.61, G2: 98.0 };
   var BPM = 112, SPB = 60 / BPM;
   var P1 = [['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',0.5],['E5',4]];
   var P2 = [['F5',1],['F5',1],['F5',1.5],['F5',0.5],['F5',1],['E5',1],['E5',1],['E5',1],['E5',1],['D5',1],['D5',1],['E5',1],['D5',3],['G5',1]];
@@ -525,11 +741,17 @@
     }
   }
 
+  // 和声低音：每两拍一小节落一个很轻的长音，给音乐盒垫底
+  var BASS_LINE = [[0,'C3'],[8,'C3'],[16,'F3'],[24,'G2'],[28,'G2'],[32,'C3'],[40,'C3'],[44,'C3'],[48,'G2'],[52,'C3']];
+
   function scheduleLoop(t0) {
     var b = 0;
     for (var i = 0; i < SCORE.length; i++) {
       if (SCORE[i][0]) note(F[SCORE[i][0]], t0 + b * SPB, SCORE[i][1]);
       b += SCORE[i][1];
+    }
+    for (var k = 0; k < BASS_LINE.length; k++) {
+      note(BASS[BASS_LINE[k][1]], t0 + BASS_LINE[k][0] * SPB, 6, 0.05);
     }
     return t0 + b * SPB;
   }
@@ -561,14 +783,18 @@
   /* ================= 全局触摸（兼容 Pointer / Touch / Mouse） ================= */
   function onTap(x, y, target) {
     if (target && target.closest && target.closest('#musicBtn')) return;
-    burst(x, y);
-    bless(x, y);
-    bokeh(x, y);
-    // 音乐播放时，轻触会响起一颗小铃音
-    if (actx && playing) {
-      var scale = ['E5', 'G5', 'A5', 'C6', 'D5'];
-      note(F[scale[(Math.random() * scale.length) | 0]], actx.currentTime + 0.01, 0.5, 0.05);
-    }
+    // t=0 礼盒弹入；t≈0.48s 开盖瞬间：星光绽放 + 光斑升起 + 祝福从盒中蹦出
+    gift(x, y);
+    setTimeout(function () {
+      burst(x, y);
+      bokeh(x, y);
+      bless(x, y - 26);
+      // 音乐播放时，轻触会响起一颗小铃音
+      if (actx && playing) {
+        var scale = ['E5', 'G5', 'A5', 'C6', 'D5'];
+        note(F[scale[(Math.random() * scale.length) | 0]], actx.currentTime + 0.01, 0.5, 0.05);
+      }
+    }, 480);
   }
 
   if (window.PointerEvent) {
